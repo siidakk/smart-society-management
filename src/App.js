@@ -33,7 +33,7 @@ const LandingView = ({ onAdminLogin, onResidentLogin, onResidentSignup }) => (
   </div>
 );
 
-// --- AUTH VIEW (Login / Signup) ---
+// --- AUTH VIEW ---
 const AuthView = ({ mode, onAuth, onBack, role }) => {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -65,7 +65,6 @@ const AuthView = ({ mode, onAuth, onBack, role }) => {
 };
 
 // --- DASHBOARD WRAPPER ---
-// --- UPDATED DASHBOARD WRAPPER WITH CARDS ---
 const MainDashboard = ({ user, role, onLogout, complaints, notices, addComplaint, resolveComplaint, deleteComplaint, addNotice }) => {
   const [activeTab, setActiveTab] = useState(role === 'admin' ? 'overview' : 'complaints');
   const [newTitle, setNewTitle] = useState('');
@@ -75,7 +74,6 @@ const MainDashboard = ({ user, role, onLogout, complaints, notices, addComplaint
   const renderContent = () => {
     switch (activeTab) {
       case 'overview':
-        // ONLY ADMINS see these colorful cards
         return (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 animate-in fade-in slide-in-from-bottom-4 duration-500">
             {[
@@ -102,13 +100,12 @@ const MainDashboard = ({ user, role, onLogout, complaints, notices, addComplaint
                 <h3 className="font-bold mb-4 flex items-center gap-2"><Plus className="w-4 h-4 text-indigo-600"/> Post New Notice</h3>
                 <div className="flex gap-3">
                   <input type="text" className="flex-1 p-4 bg-slate-50 border border-slate-200 rounded-2xl outline-none" placeholder="Notice Heading..." value={noticeTitle} onChange={(e) => setNoticeTitle(e.target.value)} />
-                  <button onClick={() => { if(noticeTitle) { addNotice(noticeTitle); setNoticeTitle(''); } }} className="bg-indigo-600 text-white px-6 rounded-2xl font-bold hover:bg-indigo-700 transition">Post</button>
+                  <button onClick={() => { if(noticeTitle) { addNotice(noticeTitle); setNoticeTitle(''); } }} className="bg-indigo-600 text-white px-6 rounded-2xl font-bold">Post</button>
                 </div>
               </div>
             )}
             <div className="grid gap-4">
-              {notices.length === 0 ? <p className="text-slate-400 italic">No notices posted yet.</p> : 
-              notices.map(n => (
+              {notices.map(n => (
                 <div key={n.id} className="bg-white p-6 rounded-3xl border border-indigo-100 shadow-sm flex justify-between items-center">
                   <div className="flex items-center gap-4">
                     <div className="bg-indigo-50 p-3 rounded-2xl text-indigo-600"><Bell /></div>
@@ -131,11 +128,11 @@ const MainDashboard = ({ user, role, onLogout, complaints, notices, addComplaint
             <div className="bg-white p-8 rounded-[2rem] border border-slate-200 mb-10 shadow-sm">
               <h3 className="font-bold text-lg mb-4 flex items-center gap-2"><Plus className="text-indigo-600"/> Lodge New Complaint</h3>
               <form onSubmit={(e) => { e.preventDefault(); addComplaint(newTitle, newType); setNewTitle(''); }} className="grid grid-cols-1 md:grid-cols-3 gap-3">
-                <input type="text" className="p-4 bg-slate-50 border border-slate-200 rounded-2xl outline-none" placeholder="Issue description..." value={newTitle} onChange={(e) => setNewTitle(e.target.value)} />
+                <input type="text" className="p-4 bg-slate-50 border border-slate-200 rounded-2xl outline-none" placeholder="What is the issue?" value={newTitle} onChange={(e) => setNewTitle(e.target.value)} />
                 <select className="p-4 bg-slate-50 border border-slate-200 rounded-2xl" value={newType} onChange={(e) => setNewType(e.target.value)}>
                   <option>General</option><option>Urgent</option><option>Maintenance</option>
                 </select>
-                <button type="submit" className="bg-indigo-600 text-white px-8 rounded-2xl font-bold hover:bg-indigo-700 transition">Submit</button>
+                <button type="submit" className="bg-indigo-600 text-white px-8 rounded-2xl font-bold">Submit</button>
               </form>
             </div>
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-10">
@@ -143,14 +140,14 @@ const MainDashboard = ({ user, role, onLogout, complaints, notices, addComplaint
                 <h3 className="font-bold text-slate-700 uppercase tracking-widest text-sm mb-4">Pending ({pending.length})</h3>
                 <div className="space-y-4">
                   {pending.map(c => (
-                    <div key={c.firestoreId} className="bg-white p-6 rounded-3xl border border-slate-100 flex justify-between items-center shadow-sm hover:border-indigo-200 transition">
+                    <div key={c.firestoreId} className="bg-white p-6 rounded-3xl border border-slate-100 flex justify-between items-center shadow-sm">
                       <div>
                         <p className="font-bold text-slate-800">{c.title}</p>
                         <p className="text-[10px] font-bold text-indigo-600 italic">Flat: {c.flat} • {c.type}</p>
                       </div>
                       <div className="flex gap-2">
-                        {role === 'admin' && <button onClick={() => resolveComplaint(c.firestoreId)} className="p-2 text-green-600 hover:bg-green-50 rounded-xl transition"><CheckCircle /></button>}
-                        <button onClick={() => deleteComplaint(c.firestoreId)} className="p-2 text-slate-300 hover:text-red-500 transition"><Trash2 /></button>
+                        {role === 'admin' && <button onClick={() => resolveComplaint(c.firestoreId)} className="p-2 text-green-600"><CheckCircle /></button>}
+                        <button onClick={() => deleteComplaint(c.firestoreId)} className="p-2 text-slate-300 hover:text-red-500"><Trash2 /></button>
                       </div>
                     </div>
                   ))}
@@ -161,10 +158,7 @@ const MainDashboard = ({ user, role, onLogout, complaints, notices, addComplaint
                 <div className="space-y-4 opacity-70">
                   {resolved.map(c => (
                     <div key={c.firestoreId} className="bg-slate-50 p-6 rounded-3xl border border-slate-200 flex justify-between items-center grayscale">
-                      <div>
-                        <p className="font-bold text-slate-500 line-through">{c.title}</p>
-                        <p className="text-[10px] font-bold text-slate-400 italic mt-1">Flat {c.flat} • Resolved on {c.date}</p>
-                      </div>
+                      <div><p className="font-bold text-slate-500 line-through">{c.title}</p><p className="text-[10px]">Resolved on {c.date}</p></div>
                       <CheckCircle className="text-green-500" />
                     </div>
                   ))}
@@ -174,39 +168,24 @@ const MainDashboard = ({ user, role, onLogout, complaints, notices, addComplaint
           </div>
         );
 
-      default:
-        return (
-          <div className="bg-white p-12 rounded-[2rem] border border-slate-200 text-center shadow-sm">
-            <Shield className="text-slate-200 w-16 h-16 mx-auto mb-4" />
-            <h3 className="text-xl font-bold mb-2 text-slate-800">Automated {activeTab} System</h3>
-            <p className="text-slate-400 uppercase tracking-widest text-[10px] font-bold italic">Society Cloud Monitoring Active</p>
-          </div>
-        );
+      default: return <div className="p-10 bg-white rounded-3xl border text-center">Feature Coming Soon</div>;
     }
   };
 
   return (
     <div className="min-h-screen bg-[#F8FAFC] flex">
-      {/* SIDEBAR */}
-      <aside className="w-72 bg-slate-900 text-white hidden lg:flex flex-col p-8 shrink-0">
+      <aside className="w-72 bg-slate-900 text-white hidden lg:flex flex-col p-8">
         <div className="mb-12 font-black text-2xl italic flex items-center gap-2"><Shield className="text-indigo-400"/> SmartSociety</div>
         <nav className="flex-1 space-y-2">
-          {role === 'admin' && <button onClick={() => setActiveTab('overview')} className={`w-full flex items-center gap-4 p-4 rounded-2xl font-bold transition-all ${activeTab === 'overview' ? 'bg-indigo-600 shadow-lg' : 'text-slate-500 hover:bg-slate-800'}`}><Layout /> Overview</button>}
-          <button onClick={() => setActiveTab('notices')} className={`w-full flex items-center gap-4 p-4 rounded-2xl font-bold transition-all ${activeTab === 'notices' ? 'bg-indigo-600 shadow-lg' : 'text-slate-500 hover:bg-slate-800'}`}><Bell /> Notice Board</button>
-          <button onClick={() => setActiveTab('complaints')} className={`w-full flex items-center gap-4 p-4 rounded-2xl font-bold transition-all ${activeTab === 'complaints' ? 'bg-indigo-600 shadow-lg' : 'text-slate-500 hover:bg-slate-800'}`}><MessageSquare /> Complaints</button>
+          {role === 'admin' && <button onClick={() => setActiveTab('overview')} className={`w-full flex items-center gap-4 p-4 rounded-2xl font-bold ${activeTab === 'overview' ? 'bg-indigo-600' : 'text-slate-500'}`}><Layout /> Overview</button>}
+          <button onClick={() => setActiveTab('notices')} className={`w-full flex items-center gap-4 p-4 rounded-2xl font-bold ${activeTab === 'notices' ? 'bg-indigo-600' : 'text-slate-500'}`}><Bell /> Notice Board</button>
+          <button onClick={() => setActiveTab('complaints')} className={`w-full flex items-center gap-4 p-4 rounded-2xl font-bold ${activeTab === 'complaints' ? 'bg-indigo-600' : 'text-slate-500'}`}><MessageSquare /> Complaints</button>
         </nav>
         <div className="mt-auto pt-4 border-t border-slate-800">
-          <p className="text-xs text-slate-500 mb-2 font-bold px-4 uppercase tracking-wider">Account: {role}</p>
-          <button onClick={onLogout} className="w-full flex items-center gap-4 p-4 text-red-400 font-bold hover:bg-red-900/20 rounded-2xl transition-all"><LogOut /> Logout</button>
+          <button onClick={onLogout} className="w-full flex items-center gap-4 p-4 text-red-400 font-bold hover:bg-red-900/20 rounded-2xl"><LogOut /> Logout</button>
         </div>
       </aside>
-
-      {/* MAIN CONTENT */}
       <main className="flex-1 p-12 overflow-y-auto">
-        <header className="mb-12 flex justify-between items-end">
-          <div><h2 className="text-4xl font-black text-slate-900 capitalize tracking-tight">{activeTab}</h2><p className="text-slate-400 font-medium">Society Control Center • Active</p></div>
-          {activeTab !== 'overview' && role === 'admin' && <button onClick={() => setActiveTab('overview')} className="bg-white border border-slate-200 px-6 py-2 rounded-xl text-sm font-bold text-slate-600 shadow-sm hover:bg-slate-50">← Back</button>}
-        </header>
         {renderContent()}
       </main>
     </div>
@@ -221,7 +200,7 @@ const SmartSocietyApp = () => {
   const [userFlat, setUserFlat] = useState('');
   const [complaints, setComplaints] = useState([]);
   const [notices, setNotices] = useState([]);
-  const [alert, setAlert] = useState({ visible: false, message: '' });
+  const [alert, setAlert] = useState({ visible: false, message: '', type: 'success' });
 
   useEffect(() => {
     onAuthStateChanged(auth, (currentUser) => {
@@ -231,80 +210,86 @@ const SmartSocietyApp = () => {
         else setRole('resident');
         setView('dashboard');
       } else {
-        setUser(null);
-        setRole(null);
-        setComplaints([]);
-        setView('landing');
+        setUser(null); setRole(null); setComplaints([]); setView('landing');
       }
     });
   }, []);
 
   useEffect(() => {
     if (!user || !role) return;
-
-    // Reset list before new sync
     setComplaints([]);
-
-    // Sync Notices
     const nQ = query(collection(db, "notices"), orderBy("createdAt", "desc"));
     const unsubNotices = onSnapshot(nQ, (snap) => setNotices(snap.docs.map(d => ({ ...d.data(), id: d.id }))));
 
-    // Sync Complaints (Strict Filter)
-    let cQ;
-    if (role === 'admin') {
-      cQ = query(collection(db, "complaints"), orderBy("createdAt", "desc"));
-    } else {
-      cQ = query(collection(db, "complaints"), where("uid", "==", user.uid));
-    }
-    
+    let cQ = role === 'admin' ? query(collection(db, "complaints"), orderBy("createdAt", "desc")) : query(collection(db, "complaints"), where("uid", "==", user.uid));
     const unsubComplaints = onSnapshot(cQ, (snap) => {
       const data = snap.docs.map(d => ({ ...d.data(), firestoreId: d.id }));
-      // Sort manually for Resident to avoid Index errors
-      const sorted = role === 'admin' ? data : data.sort((a,b) => b.createdAt - a.createdAt);
-      setComplaints(sorted);
+      setComplaints(role === 'admin' ? data : data.sort((a,b) => b.createdAt - a.createdAt));
     });
-
     return () => { unsubNotices(); unsubComplaints(); };
   }, [user, role]);
-
-  const handleAuth = async (email, password, flat) => {
-    try {
-      if (view === 'res-signup') {
-        await createUserWithEmailAndPassword(auth, email, password);
-        setUserFlat(flat);
-        showAlert("Account Created!");
-      } else {
-        await signInWithEmailAndPassword(auth, email, password);
-        showAlert("Logged In!");
-      }
-    } catch (err) { showAlert(err.message, 'error'); }
-  };
-
-  const addComplaint = async (title, type) => {
-    const finalFlat = userFlat || prompt("Confirm Flat Number:") || "Resident";
-    await addDoc(collection(db, "complaints"), {
-      title, type, flat: finalFlat, uid: user.uid, 
-      status: 'Pending', date: new Date().toLocaleDateString(), createdAt: new Date()
-    });
-  };
-
-  const addNotice = async (title) => {
-    await addDoc(collection(db, "notices"), { title, date: new Date().toLocaleDateString(), createdAt: new Date() });
-  };
 
   const showAlert = (message, type = 'success') => {
     setAlert({ visible: true, message, type });
     setTimeout(() => setAlert({ visible: false, message: '', type: 'success' }), 3000);
   };
 
+  const handleAuth = async (email, password, flat) => {
+    try {
+      if (view === 'res-signup') {
+        await createUserWithEmailAndPassword(auth, email, password);
+        setUserFlat(flat);
+        showAlert("Account created! Welcome.");
+      } else {
+        await signInWithEmailAndPassword(auth, email, password);
+        showAlert("Welcome back!"); // Login Welcome Alert
+      }
+    } catch (err) {
+      let msg = "Error: " + err.message;
+      if (err.code === 'auth/wrong-password') msg = "Wrong password. Try again.";
+      if (err.code === 'auth/user-not-found') msg = "User not registered. Please sign up.";
+      showAlert(msg, 'error');
+    }
+  };
+
+  const addComplaint = async (title, type) => {
+    const finalFlat = userFlat || "Resident"; // Prompt removed as requested
+    await addDoc(collection(db, "complaints"), {
+      title, type, flat: finalFlat, uid: user.uid, 
+      status: 'Pending', date: new Date().toLocaleDateString(), createdAt: new Date()
+    });
+    showAlert("Complaint lodged successfully!");
+  };
+
+  const resolveComplaint = async (id) => {
+    await updateDoc(doc(db, "complaints", id), { status: 'Resolved' });
+    showAlert("Complaint marked as resolved!");
+  };
+
+  const deleteComplaint = async (id) => {
+    await deleteDoc(doc(db, "complaints", id));
+    showAlert("Record deleted!", "error");
+  };
+
+  const addNotice = async (title) => {
+    await addDoc(collection(db, "notices"), { title, date: new Date().toLocaleDateString(), createdAt: new Date() });
+    showAlert("Notice posted!");
+  };
+
   return (
     <>
+      {alert.visible && (
+        <div className={`fixed top-6 right-6 z-[100] p-4 rounded-2xl shadow-2xl flex items-center gap-4 animate-in slide-in-from-right duration-300 ${alert.type === 'success' ? 'bg-green-600 text-white' : 'bg-red-600 text-white'}`}>
+          <div className="bg-white/20 p-2 rounded-lg"><Bell className="w-5 h-5" /></div>
+          <p className="font-bold pr-4">{alert.message}</p>
+        </div>
+      )}
       {view === 'landing' && <LandingView onAdminLogin={() => setView('admin-login')} onResidentLogin={() => setView('res-login')} onResidentSignup={() => setView('res-signup')} />}
       {(view === 'admin-login' || view === 'res-login' || view === 'res-signup') && (
         <AuthView mode={view === 'res-signup' ? 'signup' : 'login'} role={view === 'admin-login' ? 'admin' : 'resident'} onAuth={handleAuth} onBack={() => setView('landing')} />
       )}
       {view === 'dashboard' && user && (
-        <MainDashboard user={user} role={role} notices={notices} complaints={complaints} addComplaint={addComplaint} addNotice={addNotice} resolveComplaint={(id) => updateDoc(doc(db, "complaints", id), { status: 'Resolved' })} deleteComplaint={(id) => deleteDoc(doc(db, "complaints", id))} onLogout={() => signOut(auth)} />
+        <MainDashboard user={user} role={role} notices={notices} complaints={complaints} addComplaint={addComplaint} addNotice={addNotice} resolveComplaint={resolveComplaint} deleteComplaint={deleteComplaint} onLogout={() => signOut(auth)} />
       )}
     </>
   );
