@@ -1,9 +1,12 @@
+
+
 import { initializeApp } from "firebase/app";
-// 1. Add this line to import the Firestore database tool
-import { getFirestore } from "firebase/firestore"; 
+import { getFirestore } from "firebase/firestore";
+import { getAuth } from "firebase/auth"; // <--- ADD THIS
 
 const firebaseConfig = {
-  apiKey: "AIzaSyA0W3n5WuH8rReIcWFQgTW_kM2vceR3p0E",
+  // ... your existing config
+    apiKey: "AIzaSyA0W3n5WuH8rReIcWFQgTW_kM2vceR3p0E",
   authDomain: "smartsociety-774ff.firebaseapp.com",
   projectId: "smartsociety-774ff",
   storageBucket: "smartsociety-774ff.firebasestorage.app",
@@ -12,8 +15,6 @@ const firebaseConfig = {
   measurementId: "G-ZKS8EGE6WE"
 };
 
-// 2. Initialize the Firebase App
 const app = initializeApp(firebaseConfig);
-
-// 3. Initialize Firestore and EXPORT 'db' so App.js can see it
 export const db = getFirestore(app);
+export const auth = getAuth(app); // <--- ADD THIS
